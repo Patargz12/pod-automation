@@ -17,6 +17,7 @@ permissions:
 jobs:
   report:
     runs-on: ubuntu-latest
+    environment: PINTEREST_APP_ID   # the GitHub environment that holds the GMAIL_* secrets
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
