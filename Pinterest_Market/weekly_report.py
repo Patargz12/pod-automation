@@ -109,18 +109,53 @@ def run(dry_run: bool = False) -> int:
         print(f"Subject: {subject}\n\n{body}")
         return 0
 
-    sender = os.getenv("GMAIL_ADDRESS", "").strip()
-    password = os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "")
-    to = os.getenv("REPORT_TO", "").strip() or sender
+    # Strip ALL whitespace: pasted app passwords often carry spaces, tabs,
+    # newlines or non-breaking spaces from Google's popup.
+    sender = "".join(os.getenv("GMAIL_ADDRESS", "").split())
+    password = "".join(os.getenv("GMAIL_APP_PASSWORD", "").split())
+    to = "".join(os.getenv("REPORT_TO", "").split()) or sender
     if not sender or not password:
         print("❌ GMAIL_ADDRESS and GMAIL_APP_PASSWORD must be set.")
         return 1
+    if "@" not in sender:
+        print("❌ GMAIL_ADDRESS doesn't look like an email address. Use the full address, e.g. name@gmail.com.")
+        return 1
+    if len(password) != 16 or not password.isascii() or not password.isalpha():
+        # Never print the password itself — only its shape.
+        print(f"⚠️  GMAIL_APP_PASSWORD is {len(password)} characters after removing spaces; "
+              "a Gmail app password is exactly 16 letters. Re-paste it if sending fails.")
 
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, f"Nullish Autopilot <{sender}>", to
     msg.set_content(body)
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
-        smtp.login(sender, password)
-        smtp.send_message(msg)
-    print(f"📧 Sent: {subject}")
-    return 0
+
+    # Try SSL on 465 first; some cloud runners get cut off there, so fall back to STARTTLS on 587.
+    last_err: Exception | None = None
+    for port in (465, 587):
+        try:
+            if port == 465:
+                smtp = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30)
+            else:
+                smtp = smtplib.SMTP("smtp.gmail.com", 587, timeout=30)
+                smtp.ehlo()
+                smtp.starttls()
+                smtp.ehlo()
+            with smtp:
+                smtp.login(sender, password)
+                smtp.send_message(msg)
+            print(f"📧 Sent via port {port}: {subject}")
+            return 0
+        except smtplib.SMTPAuthenticationError as e:
+            print(f"❌ Gmail rejected the login ({e.smtp_code}). Check that:\n"
+                  "   • GMAIL_ADDRESS is the same Google account you made the app password in\n"
+                  "   • GMAIL_APP_PASSWORD is the 16-letter app password, not your normal password\n"
+                  "   • 2-Step Verification is still on (turning it off deletes app passwords)")
+            return 1
+        except (smtplib.SMTPException, OSError) as e:
+            print(f"⚠️  Port {port} failed: {type(e).__name__}: {e}")
+            last_err = e
+
+    print(f"❌ Could not send the email on either port. Last error: {last_err}\n"
+          "   Usually a wrong app password or address. Re-create the app password,\n"
+          "   paste it again into GMAIL_APP_PASSWORD, and re-run the workflow.")
+    return 1
