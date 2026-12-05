@@ -1,0 +1,34 @@
+# Pinterest weekly report — emails you every Saturday: pins left, run-out date,
+# whether to add designs, and whether posting looks stuck.
+#
+# Needs repository secrets: GMAIL_ADDRESS, GMAIL_APP_PASSWORD (optional: REPORT_TO).
+# Setup: Pinterest_Market/README.md → "Saturday email".
+
+name: Pinterest weekly report
+
+on:
+  schedule:
+    - cron: "23 1 * * 6"    # Saturday 9:23 AM Philippines (01:23 UTC)
+  workflow_dispatch:        # Actions tab → Run workflow, to test it now
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Email the report
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          PINTEREST_AUTOPOST: ${{ vars.PINTEREST_AUTOPOST }}
+        run: python -m scripts.pinterest_marketing report

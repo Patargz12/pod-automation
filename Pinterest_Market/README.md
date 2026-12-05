@@ -25,7 +25,25 @@ python -m scripts.pinterest_marketing prepare             # add new designs to t
 python -m scripts.pinterest_marketing status              # how many left, days of runway
 python -m scripts.pinterest_marketing post --dry-run      # show the next pin, post nothing
 python -m scripts.pinterest_marketing post                # post the next pin right now from your PC
+python -m scripts.pinterest_marketing report --dry-run    # preview the Saturday email
 ```
+
+## Saturday email
+
+Every Saturday at about 9:23 AM (Philippines time), GitHub emails you how many pins are left, when the queue
+runs out, and whether to add designs. The subject line says it all: ✅ all good · 🟡 add soon (under 14 days)
+· ⚠️ add now (under 7 days) · 🚨 empty · 🛑 posting looks stuck.
+
+Setup (one time):
+1. Turn on 2-Step Verification for your Gmail, then create an **App password** at
+   https://myaccount.google.com/apppasswords (name it "Nullish"). You get a 16-letter code.
+2. GitHub → repo → Settings → Secrets and variables → Actions → *Secrets*, then add:
+   - `GMAIL_ADDRESS`: your Gmail address
+   - `GMAIL_APP_PASSWORD`: the 16-letter code
+   - `REPORT_TO` (optional): send to a different inbox
+3. Test: Actions tab → *Pinterest weekly report* → *Run workflow*.
+
+The schedule is in `../.github/workflows/pinterest-weekly-report.yml`.
 
 ## Going live (one time)
 

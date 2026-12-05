@@ -12,6 +12,9 @@ pinterest_marketing.py — Pinterest autopilot entry point
 
     python -m scripts.pinterest_marketing status               # pending / posted / failed, days of runway
 
+    python -m scripts.pinterest_marketing report               # email the weekly report (Saturdays on GitHub)
+    python -m scripts.pinterest_marketing report --dry-run     # print it, send nothing
+
 Code lives in Pinterest_Market/. Setup checklist: Pinterest_Market/README.md
 """
 
@@ -53,6 +56,9 @@ def main(argv: list[str]) -> int:
     if cmd == "status":
         from Pinterest_Market.post import status
         return status()
+    if cmd == "report":
+        from Pinterest_Market.weekly_report import run
+        return run(dry_run=dry)
 
     print(f"Unknown command '{cmd}'.\n{__doc__}")
     return 2
