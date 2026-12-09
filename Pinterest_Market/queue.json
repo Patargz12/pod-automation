@@ -551,7 +551,9 @@
       "link": "https://www.etsy.com/shop/Nullish?etsrc=sdt",
       "board_id": "1128433319074399324",
       "board_name": "Programming Vibes",
-      "status": "pending"
+      "status": "posted",
+      "pin_id": "1128433250427163421",
+      "posted_at": "2026-12-09 13:27:48 UTC"
     },
     {
       "id": "debuging_prom__New_Mockup",
