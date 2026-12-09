@@ -536,7 +536,9 @@
       "link": "https://www.etsy.com/listing/4606666231",
       "board_id": "1128433319074449223",
       "board_name": "AI Humor",
-      "status": "pending"
+      "status": "posted",
+      "pin_id": "1128433250427129345",
+      "posted_at": "2026-12-09 01:22:08 UTC"
     },
     {
       "id": "debugging_prompts__New_Mockup",
