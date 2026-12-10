@@ -611,7 +611,9 @@
       "link": "https://www.etsy.com/listing/4432645676",
       "board_id": "1128433319074399324",
       "board_name": "Programming Vibes",
-      "status": "pending"
+      "status": "posted",
+      "pin_id": "1128433250427262536",
+      "posted_at": "2026-12-10 18:31:30 UTC"
     },
     {
       "id": "human_thought__New_Mockup",
